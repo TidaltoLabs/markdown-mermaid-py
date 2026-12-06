@@ -1,0 +1,20 @@
+tidaltolabs-markdown-mermaid
+Copyright 2026 TidaltoLabs
+
+This product includes software developed by TidaltoLabs and contributors.
+
+The original project code and documentation are licensed under the Apache
+License, Version 2.0 (see LICENSE).
+
+## 第三方依赖
+
+本包运行时零第三方依赖（仅使用 Python 标准库）。
+
+开发依赖（dev extras，不进入发布产物）：
+
+- pytest — MIT License
+- pytest-cov — MIT License
+- ruff — MIT License
+- mypy — MIT License
+
+具体版本范围以 pyproject.toml 为准。

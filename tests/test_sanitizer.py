@@ -120,3 +120,32 @@ def test_build_mermaid_diagram_selects_layout_engine() -> None:
     )
     assert mindmap_spec["option"]["diagramType"] == "mindmap"
     assert mindmap_spec["option"]["layout"] == "dagre"
+
+
+def test_supports_all_remaining_diagram_types_and_schema_rejections() -> None:
+    samples = [
+        ("sequenceDiagram", "sequenceDiagram\n  A->>B: 请求"),
+        ("stateDiagram-v2", "stateDiagram-v2\n  [*] --> Running"),
+        ("erDiagram", "erDiagram\n  USER ||--o{ ORDER : places"),
+        ("classDiagram", "classDiagram\n  class Animal"),
+        ("gantt", "gantt\n  title 计划\n  dateFormat YYYY-MM-DD\n  任务 :a1, 2026-01-01, 5d"),
+        ("timeline", "timeline\n  title 演进\n  2026 : 上线"),
+    ]
+    for expected_type, code in samples:
+        dtype, _ = normalize_mermaid_code(code, diagram_type=expected_type)
+        assert dtype == expected_type
+
+    with pytest.raises(MermaidDiagramError) as mismatch:
+        normalize_mermaid_code("sequenceDiagram\n  A->>B: hi", diagram_type="flowchart")
+    assert mismatch.value.error_code == "DIAGRAM_SCHEMA_INVALID"
+
+    with pytest.raises(MermaidDiagramError):
+        normalize_mermaid_code("flowchart LR")
+
+    for bad_args in (
+        {"diagram_type": "unknown", "title": "t", "code": "flowchart LR\n  A --> B"},
+        {"diagram_type": "flowchart", "title": "", "code": "flowchart LR\n  A --> B"},
+        {"diagram_type": "flowchart", "title": "<script>x</script>", "code": "flowchart LR\n  A --> B"},
+    ):
+        with pytest.raises(MermaidDiagramError):
+            build_mermaid_diagram_from_tool_args(bad_args)

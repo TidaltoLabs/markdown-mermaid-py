@@ -64,3 +64,5 @@ def test_custom_locale_registration_and_fallback() -> None:
 
     # 未翻译的词条自动回退至英文
     assert "flowchart must start with" in ja_kit.get_fix_hint("flowchart")
+    assert ja_kit.get_parameters_schema()["required"] == ["diagram_type", "title", "code"]
+    assert ja_kit.get_tool_schema()["name"] == "build_mermaid_diagram"

@@ -2,6 +2,8 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
+简体中文 | [English](README.en.md)
+
 面向 Python AI Agent 与 Markdown 文档生态的**零第三方运行依赖** Mermaid 结构图安全校验、自动引号保护与多语言（`zh` / `en`）工具包。
 
 ## 核心能力
