@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0
+
+- 首次发布 `tidaltolabs-markdown-mermaid`（PEP 420 命名空间包 `tidaltolabs.markdown_mermaid`，零第三方运行依赖）。
+- 完整支持 8 种 Mermaid 图型声明识别、安全策略拦截（`%%{init}%%` / `click` / XSS / 外链）与 `flowchart` / `mindmap` 幂等引号保护。
+- 提供 `MermaidToolkit` 初始化语言选择、`zh`/`en` 双语 i18n 词条、自定义语言注册及 `json_schema`/`openai`/`anthropic`/`mcp` Tool Schema 导出。
+- 接入 GitHub Actions CI 与基于 PyPI OIDC Trusted Publishers 的自动发版工作流。
