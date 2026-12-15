@@ -25,7 +25,7 @@ from .schemas import (
 )
 from .toolkit import MermaidToolkit
 
-__version__ = "0.1.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "__version__",

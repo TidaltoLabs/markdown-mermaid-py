@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-15
+
+- 随 `markdown-kit` 全生态锁步统一升级版本号至 `0.6.0`（与 `@tidaltolabs/markdown-mermaid@0.6.0` 保持跨端基线对齐）。
+
 ## 0.1.0
 
 - 首次发布 `tidaltolabs-markdown-mermaid`（PEP 420 命名空间包 `tidaltolabs.markdown_mermaid`，零第三方运行依赖）。
