@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 - 2026-12-17
+
+- 与前端 `@tidaltolabs/markdown-mermaid@0.7.0` 完成 Mermaid v1（16 条黄金夹具）100% 字节级一致校验。
+- 随 `markdown-kit` 全生态锁步统一升版至 `0.7.0`。
+
 ## 0.6.0 - 2026-12-15
 
 - 随 `markdown-kit` 全生态锁步统一升级版本号至 `0.6.0`（与 `@tidaltolabs/markdown-mermaid@0.6.0` 保持跨端基线对齐）。
