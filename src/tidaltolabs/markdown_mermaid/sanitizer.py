@@ -38,6 +38,7 @@ _DANGEROUS_MERMAID_RE = re.compile(
     r"(?<![a-z0-9_-])data:(?:text/html|image/svg\+xml)|https?://)"
 )
 _UNSAFE_CLICK_RE = re.compile(r"(?im)^\s*click\s+\S+\s+(?:call|javascript:|https?:|href\b)")
+_FRONTMATTER_UNSAFE_SECURITY_RE = re.compile(r"(?im)(?:^|[{,\s])[\"']?securityLevel[\"']?\s*:")
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _BR_TAG_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
 _FENCE_WRAPPER_RE = re.compile(r"^\s*`{3,}(?:mermaid)?\s*\n(.*?)\n`{3,}\s*$", re.DOTALL | re.IGNORECASE)
@@ -84,8 +85,35 @@ def _strip_outer_fence(raw_code: str) -> str:
     return text
 
 
-def _detect_header_diagram_type(lines: list[str]) -> str | None:
-    for line in lines:
+def _split_mermaid_frontmatter(lines: list[str]) -> tuple[list[str], list[str], bool]:
+    """拆分闭合 YAML frontmatter 区块与正文行；孤立未闭合 ``---`` 不跳过。"""
+    open_idx = -1
+    for i, line in enumerate(lines):
+        trimmed = line.strip()
+        if not trimmed or trimmed.startswith("%%"):
+            continue
+        if trimmed == "---":
+            open_idx = i
+        break
+    if open_idx == -1:
+        return [], list(lines), False
+    close_idx = -1
+    for j in range(open_idx + 1, len(lines)):
+        if lines[j].strip() == "---":
+            close_idx = j
+            break
+    if close_idx == -1:
+        return [], list(lines), False
+    return lines[: close_idx + 1], lines[close_idx + 1 :], True
+
+
+def _has_unsafe_frontmatter_config(frontmatter_lines: list[str]) -> bool:
+    """检查闭合 YAML frontmatter 是否包含禁止覆写的安全配置项（如 ``securityLevel``）。"""
+    return any(_FRONTMATTER_UNSAFE_SECURITY_RE.search(line) for line in frontmatter_lines)
+
+
+def _detect_header_diagram_type(body_lines: list[str]) -> str | None:
+    for line in body_lines:
         trimmed = line.strip()
         if not trimmed or trimmed.startswith("%%"):
             continue
@@ -321,8 +349,13 @@ def normalize_mermaid_code(
     if _DANGEROUS_MERMAID_RE.search(cleaned) or _UNSAFE_CLICK_RE.search(cleaned):
         raise MermaidDiagramError("UNSAFE_DIAGRAM", t("err.unsafe_diagram", locale=locale), fix_hint=hint)
 
-    lines = [ln.replace("\t", "  ") for ln in cleaned.split("\n")]
-    detected = _detect_header_diagram_type(lines)
+    raw_lines = cleaned.split("\n")
+    frontmatter_lines, raw_body_lines, has_frontmatter = _split_mermaid_frontmatter(raw_lines)
+    if has_frontmatter and _has_unsafe_frontmatter_config(frontmatter_lines):
+        raise MermaidDiagramError("UNSAFE_DIAGRAM", t("err.unsafe_diagram", locale=locale), fix_hint=hint)
+
+    body_lines = [ln.replace("\t", "  ") for ln in raw_body_lines]
+    detected = _detect_header_diagram_type(body_lines)
     if detected is None:
         if diagram_type in _SUPPORTED_DIAGRAM_SET:
             raise MermaidDiagramError(
@@ -344,7 +377,7 @@ def normalize_mermaid_code(
         )
 
     resolved_hint = get_mermaid_fix_hint(detected, locale=locale)
-    non_empty_lines = [ln.strip() for ln in lines if ln.strip() and not ln.strip().startswith("%%")]
+    non_empty_lines = [ln.strip() for ln in body_lines if ln.strip() and not ln.strip().startswith("%%")]
     if len(non_empty_lines) < 2:
         raise MermaidDiagramError(
             "DIAGRAM_SYNTAX_INVALID",
@@ -367,11 +400,11 @@ def normalize_mermaid_code(
                 fix_hint=resolved_hint,
             )
         sg_counter = [0]
-        lines = [_protect_flowchart_line(ln, sg_counter) for ln in lines]
+        body_lines = [_protect_flowchart_line(ln, sg_counter) for ln in body_lines]
     elif detected == "mindmap":
-        lines = _protect_mindmap_lines(lines, locale=locale)
+        body_lines = _protect_mindmap_lines(body_lines, locale=locale)
 
-    normalized_code = "\n".join(lines).strip()
+    normalized_code = "\n".join([*frontmatter_lines, *body_lines]).strip()
     return detected, normalized_code
 
 

@@ -149,3 +149,47 @@ def test_supports_all_remaining_diagram_types_and_schema_rejections() -> None:
     ):
         with pytest.raises(MermaidDiagramError):
             build_mermaid_diagram_from_tool_args(bad_args)
+
+
+def test_preserves_valid_yaml_frontmatter_and_rejects_unclosed_or_unsafe() -> None:
+    elk_flow = "---\nconfig:\n  layout: elk\n---\nflowchart LR\n  A[输入] --> B[输出]"
+    dtype, normalized = normalize_mermaid_code(elk_flow)
+    assert dtype == "flowchart"
+    assert "---\nconfig:\n  layout: elk\n---\nflowchart LR" in normalized
+    assert 'A["输入"] --> B["输出"]' in normalized
+
+    seq_neutral = "---\nconfig:\n  theme: neutral\n---\nsequenceDiagram\n  U->>S: 请求\n  S-->>U: 返回"
+    dtype_seq, normalized_seq = normalize_mermaid_code(seq_neutral)
+    assert dtype_seq == "sequenceDiagram"
+    assert "theme: neutral" in normalized_seq
+
+    with pytest.raises(MermaidDiagramError) as unclosed:
+        normalize_mermaid_code("---\nconfig:\n  layout: elk\nflowchart LR\n  A --> B")
+    assert unclosed.value.error_code == "DIAGRAM_SYNTAX_INVALID"
+
+    with pytest.raises(MermaidDiagramError) as fm_only:
+        normalize_mermaid_code("---\nconfig:\n  theme: neutral\n---")
+    assert fm_only.value.error_code == "DIAGRAM_SYNTAX_INVALID"
+
+    with pytest.raises(MermaidDiagramError) as double_fm:
+        normalize_mermaid_code(
+            "---\nconfig:\n  theme: neutral\n---\n---\nconfig:\n  securityLevel: loose\n---\nflowchart LR\n  A --> B"
+        )
+    assert double_fm.value.error_code == "DIAGRAM_SYNTAX_INVALID"
+
+    for unsafe_fm in (
+        "---\nconfig:\n  securityLevel: loose\n---\nflowchart LR\n  A --> B",
+        '---\nconfig: { "SECURITYLEVEL": "loose" }\n---\nflowchart LR\n  A --> B',
+        "---\nconfig: { theme: neutral, 'securityLevel' : loose }\n---\nflowchart LR\n  A --> B",
+        "---\ntitle: <script>alert(1)</script>\n---\nflowchart LR\n  A --> B",
+    ):
+        with pytest.raises(MermaidDiagramError) as bad_sec:
+            normalize_mermaid_code(unsafe_fm)
+        assert bad_sec.value.error_code == "UNSAFE_DIAGRAM"
+
+    dtype_mm, norm_mm = normalize_mermaid_code(
+        "%% 导图说明\n---\nconfig:\n  theme: base\n---\nmindmap\n  root((总览))\n    子节点: A/B"
+    )
+    assert dtype_mm == "mindmap"
+    assert "%% 导图说明\n---\nconfig:" in norm_mm
+    assert '"子节点: A/B"' in norm_mm

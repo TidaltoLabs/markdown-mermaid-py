@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2] - 2026-12-19
+
+### 修复
+- `sanitizer.py` 与前端 `@tidaltolabs/markdown-mermaid@0.8.2` 严格对称：支持保留合法闭合的官方 YAML frontmatter（`--- ... ---`）仅对正文执行图型识别、行数/子图校验与引号保护；
+- 拒绝孤立未闭合 `---`、双段连续 frontmatter（防绕过 `securityLevel` 校验）与仅含 frontmatter 无正文；
+- 拦截 YAML block 与 flow mapping 语法的 `securityLevel` 覆写。
+
 ## [0.8.1] - 2026-12-19
 
 - 全 14 仓锁步对齐 `v0.8.1`（无功能行为变更）。
