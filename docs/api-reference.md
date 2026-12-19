@@ -1,6 +1,6 @@
 # markdown-mermaid-py 完整 API 与安全规则参考
 
-本文档列出 `tidaltolabs-markdown-mermaid==0.1.0` 的全部常量、工具类、清洗函数、Tool Schema 导出与多语言 API。
+本文档列出 `tidaltolabs-markdown-mermaid==0.8.1` 的全部常量、工具类、清洗函数、Tool Schema 导出与多语言 API。
 
 ---
 

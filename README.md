@@ -4,7 +4,7 @@
 
 简体中文 | [English](README.en.md)
 
-面向 Python AI Agent 与 Markdown 文档生态的**零第三方运行依赖** Mermaid 结构图安全校验、自动引号保护与多语言（`zh` / `en`）工具包（PEP 420 原生命名空间包 `tidaltolabs.markdown_mermaid`，当前版本 `0.1.0`）。
+面向 Python AI Agent 与 Markdown 文档生态的**零第三方运行依赖** Mermaid 结构图安全校验、自动引号保护与多语言（`zh` / `en`）工具包（PEP 420 原生命名空间包 `tidaltolabs.markdown_mermaid`，当前锁步版本 `0.8.1`）。
 
 ## 核心能力
 
