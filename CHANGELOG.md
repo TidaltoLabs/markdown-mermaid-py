@@ -31,3 +31,8 @@
 - 完整支持 8 种 Mermaid 图型声明识别、安全策略拦截（`%%{init}%%` / `click` / XSS / 外链）与 `flowchart` / `mindmap` 幂等引号保护。
 - 提供 `MermaidToolkit` 初始化语言选择、`zh`/`en` 双语 i18n 词条、自定义语言注册及 `json_schema`/`openai`/`anthropic`/`mcp` Tool Schema 导出。
 - 接入 GitHub Actions CI 与基于 PyPI OIDC Trusted Publishers 的自动发版工作流。
+
+## [0.8.0] - 2026-12-19
+
+### 变更
+- 随 `markdown-kit v0.8.0` 全仓锁步升版发布，保持对外 API 与契约完全兼容。
